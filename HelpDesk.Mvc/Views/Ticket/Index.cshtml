@@ -1,0 +1,152 @@
+@model HelpDesk.Mvc.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-4 align-items-center">
+    <div class="col-md-8">
+        <h2 class="fw-bold mb-1"><i class="bi bi-speedometer2 text-primary me-2"></i>Help Desk Dashboard</h2>
+        <p class="text-muted">Overview of system support requests and statistics for <strong>@Model.StudentName</strong> (Student ID: <strong>@Model.StudentId</strong>)</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <a asp-action="Create" class="btn btn-success btn-lg shadow-sm">
+            <i class="bi bi-plus-circle me-1"></i> Raise New Ticket
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card card-custom h-100 border-start border-primary border-4 p-3 bg-white">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-uppercase text-muted fw-bold small">Total Tickets</span>
+                    <h2 class="display-5 fw-bold text-primary mb-0 mt-1">@Model.TotalTickets</h2>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                    <i class="bi bi-ticket-perforated fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-action="All" class="text-primary text-decoration-none small fw-semibold">View All Tickets &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-custom h-100 border-start border-info border-4 p-3 bg-white">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-uppercase text-muted fw-bold small">Open Tickets</span>
+                    <h2 class="display-5 fw-bold text-info mb-0 mt-1">@Model.OpenTickets</h2>
+                </div>
+                <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info">
+                    <i class="bi bi-folder2-open fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-action="Filter" asp-route-status="Open" class="text-info text-decoration-none small fw-semibold">Filter Open Tickets &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-custom h-100 border-start border-success border-4 p-3 bg-white">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-uppercase text-muted fw-bold small">Closed Tickets</span>
+                    <h2 class="display-5 fw-bold text-success mb-0 mt-1">@Model.ClosedTickets</h2>
+                </div>
+                <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success">
+                    <i class="bi bi-check-circle fs-2"></i>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-action="Filter" asp-route-status="Closed" class="text-success text-decoration-none small fw-semibold">Filter Closed Tickets &rarr;</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-custom bg-white p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-secondary"></i>Recent Tickets</h4>
+        <a asp-action="All" class="btn btn-outline-primary btn-sm">View Full List</a>
+    </div>
+
+    @if (Model.RecentTickets == null || !Model.RecentTickets.Any())
+    {
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            <p>No support tickets available.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Raised By</th>
+                        <th>Created Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model.RecentTickets)
+                    {
+                        <tr>
+                            <td><strong>#@ticket.Id</strong></td>
+                            <td class="fw-semibold">@ticket.Title</td>
+                            <td>
+                                @if (ticket.Priority == "High")
+                                {
+                                    <span class="badge badge-priority-high">High</span>
+                                }
+                                else if (ticket.Priority == "Medium")
+                                {
+                                    <span class="badge badge-priority-medium">Medium</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-priority-low">Low</span>
+                                }
+                            </td>
+                            <td>
+                                @if (ticket.Status == "Open")
+                                {
+                                    <span class="badge badge-status-open">Open</span>
+                                }
+                                else if (ticket.Status == "In Progress")
+                                {
+                                    <span class="badge badge-status-inprogress">In Progress</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-status-closed">Closed</span>
+                                }
+                            </td>
+                            <td>@ticket.RaisedBy</td>
+                            <td>@ticket.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-sm btn-outline-info me-1" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-sm btn-outline-warning me-1" title="Edit Ticket">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@ticket.Id" class="btn btn-sm btn-outline-danger" title="Delete Ticket">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

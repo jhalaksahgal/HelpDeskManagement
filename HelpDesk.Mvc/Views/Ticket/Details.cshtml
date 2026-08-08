@@ -1,0 +1,76 @@
+@model HelpDesk.Mvc.Models.TicketViewModel
+@{
+    ViewData["Title"] = "Ticket Details";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold mb-0"><i class="bi bi-file-earmark-text text-primary me-2"></i>Ticket Details #@Model.Id</h2>
+            <a asp-action="All" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to List
+            </a>
+        </div>
+
+        <div class="card card-custom bg-white p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                <div>
+                    <h3 class="fw-bold mb-1">@Model.Title</h3>
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>Created on @Model.CreatedDate.ToString("F")</small>
+                </div>
+                <div>
+                    @if (Model.Status == "Open")
+                    {
+                        <span class="badge badge-status-open fs-6 px-3 py-2">Open</span>
+                    }
+                    else if (Model.Status == "In Progress")
+                    {
+                        <span class="badge badge-status-inprogress fs-6 px-3 py-2">In Progress</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-status-closed fs-6 px-3 py-2">Closed</span>
+                    }
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <label class="text-muted fw-bold small text-uppercase d-block mb-1">Priority</label>
+                    @if (Model.Priority == "High")
+                    {
+                        <span class="badge badge-priority-high fs-6">High</span>
+                    }
+                    else if (Model.Priority == "Medium")
+                    {
+                        <span class="badge badge-priority-medium fs-6">Medium</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-priority-low fs-6">Low</span>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="text-muted fw-bold small text-uppercase d-block mb-1">Raised By</label>
+                    <span class="fw-semibold"><i class="bi bi-person me-1"></i>@Model.RaisedBy</span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="text-muted fw-bold small text-uppercase d-block mb-2">Description</label>
+                <div class="p-3 bg-light rounded-3 border">
+                    <p class="mb-0 text-dark" style="white-space: pre-line;">@Model.Description</p>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                    <i class="bi bi-pencil me-1"></i> Edit Ticket
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                    <i class="bi bi-trash me-1"></i> Delete Ticket
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
